@@ -45,6 +45,15 @@ iverilog -g2012 -Wall -o sim_ddr3.vvp rtl/ddr3_controller_model.v tb/ddr3_tb.sv 
 - **Verilator Lint:** 0 warnings/errors.
 - **Simulation:** `ALL DDR3 CONTROLLER TESTS PASSED (24 multi-bank R/W + 15 refreshes verified)`.
 
+## Simulation Waveforms
+
+![Behavioral DDR3 Controller Initialization and Transaction Waveform](docs/waveforms/ddr3_init_rw_refresh.png)
+
+*Captured from genuine Icarus Verilog behavioral simulation (`ddr3_tb.vcd`, `85.0–385.0 ns` window):*
+- **Initialization Sequence:** `state[3:0]` steps through `0x1` (`S_INIT_PRE`) → `0x2` (`S_INIT_REF`) → `0x3` (`S_INIT_MRS`) → `0x4` (`S_IDLE`) as `init_done` asserts at `165 ns`.
+- **Write Transactions:** `req_valid`/`req_ready` accept write requests (`req_we = 1`) at `0x2D4`, `0x7D`, `0x372`, and `0x3C3`, driving `ddr_cmd[2:0]`, `ddr_bank[1:0]`, and `ddr_addr[3:0]`.
+- *Note: This waveform represents a behavioral controller model simulation against a behavioral DRAM model, not physical DDR3 PHY or JEDEC silicon validation.*
+
 ## 11. Known Limitations
 - **Behavioral Protocol Model Only:** Models DDR3 command scheduling and timing intervals against a behavioral SDRAM array; **does not** include a physical DDR3 PHY, ODT, DQS/DQ bit-level deskew, or physical JEDEC silicon compliance.
 
