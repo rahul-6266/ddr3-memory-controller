@@ -1,0 +1,24 @@
+name: DDR3 Controller CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Icarus Verilog and Verilator
+        run: sudo apt-get update && sudo apt-get install -y iverilog verilator
+      - name: Lint RTL with Verilator
+        run: verilator --lint-only -Wall rtl/ddr3_controller_model.v
+      - name: Simulate DDR3 Controller Model
+        run: |
+          iverilog -g2012 -Wall -o sim_ddr3.vvp rtl/ddr3_controller_model.v tb/ddr3_tb.sv
+          vvp sim_ddr3.vvp
