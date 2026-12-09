@@ -6,7 +6,8 @@ module ddr3_tb;
 
     reg         clk = 0, rst_n = 0, req_valid = 0, req_we = 0;
     reg  [9:0]  req_addr = 0;
-    reg  [31:0] req_wdata = 0, ddr_rdata = 0;
+    reg  [31:0] req_wdata = 0;
+    wire [31:0] ddr_rdata;
     wire        req_ready, rvalid, init_done;
     wire [31:0] rdata, ddr_wdata;
     wire [2:0]  ddr_cmd;
@@ -34,12 +35,13 @@ module ddr3_tb;
     reg [31:0] cas_pipe [0:T_CAS];
     integer    ref_count = 0, b, r, c;
 
+    assign ddr_rdata = cas_pipe[T_CAS-1];
+
     always @(posedge clk) begin
         if (!rst_n) begin
             for (b = 0; b < 4; b = b + 1) begin bank_act[b] <= 0; active_row[b] <= 0; end
         end else begin
             for (b = T_CAS; b > 0; b = b - 1) cas_pipe[b] <= cas_pipe[b-1];
-            ddr_rdata <= cas_pipe[T_CAS-1];
 
             case (ddr_cmd)
                 3'd1: begin bank_act[ddr_bank] <= 1; active_row[ddr_bank] <= ddr_addr; end
